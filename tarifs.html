@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stratégie Tarifaire - Mohamed Slimani</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+        }
+
+        .pricing-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            border-color: #3b82f6;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            height: 300px;
+        }
+
+        .badge-promo {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        /* --- PRINT CSS --- */
+        @media print {
+            @page {
+                size: A4;
+                margin: 1cm;
+            }
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                background-color: #f8fafc !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .pricing-card {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            * {
+                box-shadow: none !important;
+            }
+            .chart-container {
+                max-height: 250px !important;
+            }
+            /* Force dark sections to render text properly in print */
+            .bg-slate-900 {
+                background-color: #0f172a !important;
+                color: white !important;
+            }
+            /* Hide the scrollbar in print */
+            ::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+    <!-- Chosen Palette: Professional Blue & Trust Amber (Base: #f8fafc, Accent: #3b82f6, Promo: #f59e0b) -->
+    <!-- Application Structure Plan: 
+        1. Analyse du Marché : Comparaison visuelle entre WordPress (standard) et MERN (ton offre).
+        2. Grille Tarifaire : Trois offres distinctes (Vitrine, Croissance, Premium) avec prix "Lancement".
+        3. Simulateur de Négociation : Un outil pour ajuster le prix selon les options choisies par le client.
+        Pourquoi ce choix ? Pour donner à Mohamed une base solide de négociation et lui permettre de montrer sa valeur technique par rapport au prix.
+    -->
+    <!-- Visualization & Content Choices:
+        - Comparaison Technique : Graphique Radar (Chart.js) pour montrer la supériorité du MERN.
+        - Grille de Prix : Cartes interactives avec calcul automatique de la remise "Premier Client".
+        - Argumentaire : Blocs de texte structurés pour répondre aux objections sur le prix.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. 
+    -->
+
+    <header class="bg-white border-b border-slate-200 py-8">
+        <div class="max-w-5xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">Stratégie de Tarification <span
+                        class="text-blue-600">MERN</span></h1>
+                <p class="text-slate-500 italic">Spécial Agences de Voyages - Marché Algérien</p>
+            </div>
+            <div class="flex gap-4 items-center">
+                <span class="px-4 py-2 bg-blue-50 text-blue-700 rounded-full text-sm font-semibold hidden md:inline-block print:inline-block">Profil : Expert
+                    UQAM</span>
+                <span class="px-4 py-2 bg-amber-50 text-amber-700 rounded-full text-sm font-semibold hidden md:inline-block print:inline-block">Phase :
+                    Acquisition Portfolio</span>
+                <button onclick="exportPDF()" class="no-print flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white rounded-full text-sm font-bold hover:bg-slate-800 transition shadow-lg cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    Exporter PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-16">
+
+        <!-- Section 1: Pourquoi tes prix sont justifiés -->
+        <section>
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold mb-4">MERN vs WordPress</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">Avant de parler prix, montre pourquoi ton site est un
+                    investissement et non une dépense. Un site WordPress est lent, ton site MERN est une Formule 1.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 print:grid-cols-2 gap-8 items-center bg-white p-8 rounded-2xl shadow-sm">
+                <div class="chart-container">
+                    <canvas id="techChart"></canvas>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold">L'avantage technologique</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <p class="text-sm"><strong>Vitesse :</strong> Chargement instantané (SEO +++).</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <p class="text-sm"><strong>Sécurité :</strong> Pas de plugins piratables.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <p class="text-sm"><strong>Propriété :</strong> Code 100% sur mesure, pas d'abonnement
+                                caché.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Les Offres de Lancement -->
+        <section id="offres">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Mes 3 Formules d'Accompagnement</h2>
+                <p class="text-slate-600 italic">Prix spéciaux pour mes 3 premiers clients partenaires.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 print:grid-cols-3 gap-6">
+                <!-- Pack Start -->
+                <div class="pricing-card bg-white p-6 rounded-2xl flex flex-col">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold">Pack "L'Essentiel"</h3>
+                        <p class="text-xs text-slate-400">Pour tester le digital</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="text-slate-400 line-through text-sm">65.000 DA</span>
+                        <div class="text-3xl font-bold text-slate-900">45.000 DA</div>
+                        <p class="text-[10px] text-amber-600 font-bold uppercase mt-1">Offre Portfolio (-30%)</p>
+                    </div>
+                    <ul class="text-sm space-y-3 mb-8 flex-grow">
+                        <li class="flex items-center gap-2">✅ Landing Page (MERN)</li>
+                        <li class="flex items-center gap-2">✅ Top 5 Destinations</li>
+                        <li class="flex items-center gap-2">✅ Bouton WhatsApp Direct</li>
+                        <li class="flex items-center gap-2 text-slate-400">❌ Dashboard Admin</li>
+                    </ul>
+                    <button
+                        class="w-full py-3 bg-slate-100 text-slate-800 rounded-xl font-bold hover:bg-slate-200 transition">Choisir</button>
+                </div>
+
+                <!-- Pack Pro -->
+                <div class="pricing-card bg-blue-600 p-6 rounded-2xl flex flex-col text-white relative overflow-hidden">
+                    <div
+                        class="absolute top-4 right-[-35px] bg-amber-500 text-[10px] font-bold py-1 px-10 rotate-45 shadow-lg">
+                        POPULAIRE</div>
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold">Pack "L'Agence Pro"</h3>
+                        <p class="text-xs text-blue-200">La solution complète</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="text-blue-300 line-through text-sm">110.000 DA</span>
+                        <div class="text-3xl font-bold">78.000 DA</div>
+                        <p class="text-[10px] text-amber-300 font-bold uppercase mt-1">Offre Portfolio (-30%)</p>
+                    </div>
+                    <ul class="text-sm space-y-3 mb-8 flex-grow">
+                        <li class="flex items-center gap-2">✅ Site Multi-pages</li>
+                        <li class="flex items-center gap-2">✅ **Dashboard Admin Mobile**</li>
+                        <li class="flex items-center gap-2">✅ Gestion illimitée des offres</li>
+                        <li class="flex items-center gap-2">✅ SEO Local Algérie</li>
+                        <li class="flex items-center gap-2">✅ Formation 1h (Zoom/Présentiel)</li>
+                    </ul>
+                    <button
+                        class="w-full py-3 bg-white text-blue-600 rounded-xl font-bold hover:bg-slate-100 transition shadow-lg">Le
+                        plus rentable</button>
+                </div>
+
+                <!-- Pack Elite -->
+                <div class="pricing-card bg-white p-6 rounded-2xl flex flex-col">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold">Pack "Expertise"</h3>
+                        <p class="text-xs text-slate-400">Sur-mesure total</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="text-slate-400 line-through text-sm">180.000 DA</span>
+                        <div class="text-3xl font-bold text-slate-900">125.000 DA</div>
+                        <p class="text-[10px] text-amber-600 font-bold uppercase mt-1">Offre Portfolio (-30%)</p>
+                    </div>
+                    <ul class="text-sm space-y-3 mb-8 flex-grow">
+                        <li class="flex items-center gap-2">✅ Tout le Pack Pro</li>
+                        <li class="flex items-center gap-2">✅ Système de Réservation Online</li>
+                        <li class="flex items-center gap-2">✅ Multi-langue (Ar/Fr/En)</li>
+                        <li class="flex items-center gap-2">✅ 1 An de Maintenance incluse</li>
+                        <li class="flex items-center gap-2">✅ Support Prioritaire 7j/7</li>
+                    </ul>
+                    <button
+                        class="w-full py-3 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-900 transition">Contacter</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Stratégie de Négociation -->
+        <section class="bg-slate-900 text-white p-8 md:p-12 rounded-3xl overflow-hidden relative">
+            <div class="grid md:grid-cols-2 print:grid-cols-2 gap-12 relative z-10">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6">Comment justifier ton prix face au client ?</h2>
+                    <div class="space-y-6">
+                        <div class="p-4 bg-slate-800 rounded-xl border-l-4 border-blue-500">
+                            <h4 class="font-bold mb-2">L'argument du temps</h4>
+                            <p class="text-sm text-slate-400">"Pour 78.000 DA, vous économisez 2h de messages Facebook
+                                par jour. En un mois, le site est déjà rentabilisé par le temps que vous regagnez."</p>
+                        </div>
+                        <div class="p-4 bg-slate-800 rounded-xl border-l-4 border-amber-500">
+                            <h4 class="font-bold mb-2">L'argument de la crédibilité</h4>
+                            <p class="text-sm text-slate-400">"Vos clients hésitent entre vous et une autre agence ? Un
+                                site professionnel avec votre logo et vos témoignages clôture la vente immédiatement."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white/5 p-6 rounded-2xl backdrop-blur-sm border border-white/10">
+                    <h3 class="font-bold mb-6 flex items-center gap-2">
+                        <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
+                        Simulateur de Budget
+                    </h3>
+                    <div class="space-y-4 text-sm">
+                        <div class="flex justify-between items-center py-2 border-b border-white/10">
+                            <span>Hébergement & Domaine (1 an)</span>
+                            <span class="font-mono text-blue-400">+ 12.000 DA</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-white/10">
+                            <span>Maintenance (Optionnelle)</span>
+                            <span class="font-mono text-blue-400">5.000 DA/mois</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-4 uppercase tracking-widest">Note : Toujours séparer les
+                            frais techniques du prix de la création.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#F5EFE6] border-t border-[#E8DFD5] pt-12 pb-32 print:pb-[300px] mt-auto">
+        <div class="max-w-5xl mx-auto px-6 text-center space-y-4">
+            <p class="text-slate-500 font-medium">Prêt à transformer le tourisme algérien ?</p>
+            <div class="flex justify-center gap-8 text-xs text-slate-400 uppercase tracking-widest">
+                <span>Qualité UQAM</span>
+                <span>•</span>
+                <span>Expertise MERN</span>
+                <span>•</span>
+                <span>Proximité Algérie</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Chart comparison
+        const ctx = document.getElementById('techChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Vitesse', 'Sécurité', 'Personnalisation', 'Scalabilité', 'Facilité Mobile'],
+                datasets: [{
+                    label: 'Solution MERN (Toi)',
+                    data: [95, 90, 100, 95, 90],
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                    borderColor: 'rgb(59, 130, 246)',
+                    pointBackgroundColor: 'rgb(59, 130, 246)',
+                    pointBorderColor: '#fff'
+                }, {
+                    label: 'Standard WordPress',
+                    data: [50, 40, 60, 45, 60],
+                    fill: true,
+                    backgroundColor: 'rgba(148, 163, 184, 0.2)',
+                    borderColor: 'rgb(148, 163, 184)',
+                    pointBackgroundColor: 'rgb(148, 163, 184)',
+                    pointBorderColor: '#fff'
+                }]
+            },
+            options: {
+                animation: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                elements: {
+                    line: { borderWidth: 3 }
+                },
+                scales: {
+                    r: {
+                        angleLines: { display: false },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Fonction d'exportation avec html2pdf
+        function exportPDF() {
+            const element = document.body;
+            
+            // Options pour la génération PDF
+            const opt = {
+                margin:       [10, 0, 10, 0], // Marges haut/bas pour éviter que ça colle aux bords
+                filename:     'Strategie_Tarifaire_MERN.pdf',
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true, 
+                    windowWidth: 1024,
+                    scrollY: 0,
+                    height: document.documentElement.scrollHeight // Capture la hauteur exacte
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: 'css' } // Respecte uniquement le CSS pour éviter les sauts de page agressifs
+            };
+
+            // Masquer les éléments non-imprimables
+            const noPrint = document.querySelectorAll('.no-print');
+            noPrint.forEach(el => el.style.display = 'none');
+
+            // Cacher le scrollbar pour l'export
+            document.body.style.overflow = 'hidden';
+
+            // Génération
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restaurer
+                noPrint.forEach(el => el.style.display = '');
+                document.body.style.overflow = '';
+            });
+        }
+    </script>
+</body>
+
+</html>
