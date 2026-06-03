@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #060610;
+  --color-primary: #0a0a14;
+  --color-surface: #0f0f20;
+  --color-elevated: #14142a;
+  --color-gold-500: #c5a059;
+  --color-gold-400: #e8c77a;
+  --color-gold-glow: rgba(197,160,89,0.12);
+  --color-text-primary: #f0ede8;
+  --color-text-muted: rgba(240,237,232,0.45);
+  --color-border-subtle: rgba(255,255,255,0.07);
+  --color-border-gold: rgba(197,160,89,0.30);
+  --color-success: #22c55e;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  :root {
+    --bg-void: var(--color-void);
+    --bg-primary: var(--color-primary);
+    --bg-surface: var(--color-surface);
+    --bg-elevated: var(--color-elevated);
+    --gold-500: var(--color-gold-500);
+    --gold-400: var(--color-gold-400);
+    --gold-glow: var(--color-gold-glow);
+    --text-primary: var(--color-text-primary);
+    --text-muted: var(--color-text-muted);
+    --border-subtle: var(--color-border-subtle);
+    --border-gold: var(--color-border-gold);
+    --success: var(--color-success);
+    --danger: var(--color-danger);
+    --warning: var(--color-warning);
+  }
+
+  body {
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: var(--font-display);
+  }
+}
