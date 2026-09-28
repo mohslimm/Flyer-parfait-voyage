@@ -1,4 +1,5 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { BRAND } from '@/lib/constants'
 import { Button } from '@/components/ui/Button'
 import { FileText, Sparkles, Download, MessageSquare } from 'lucide-react'
@@ -9,24 +10,58 @@ interface NavigationProps {
   onOpenPdf: () => void
 }
 
-export const Navigation = memo<NavigationProps>(({
-  activeView,
-  onViewChange,
-  onOpenPdf,
-}) => {
+const NAME_HOVER_VARIANTS = {
+  hidden: { opacity: 0, x: -14 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } },
+  exit: { opacity: 0, x: -8, transition: { duration: 0.22 } },
+}
+
+export const Navigation = memo<NavigationProps>(({ activeView, onViewChange, onOpenPdf }) => {
+  const [hovered, setHovered] = useState(false)
+
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md bg-[rgba(6,6,16,0.85)] border-b border-[rgba(255,255,255,0.07)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Logo and Brand */}
-        <div className="flex items-center gap-3.5 cursor-pointer" onClick={() => onViewChange('interactive')}>
-          <img
+        {/* Logo + Brand name animee */}
+        <div
+          className="flex items-center gap-3 cursor-pointer relative"
+          onClick={() => onViewChange('interactive')}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+        >
+          <motion.img
             src="/emblem-stepping-stones.png"
             alt="Stepping Stones Emblem"
-            className="h-10 sm:h-11 w-auto object-contain"
+            className="h-10 sm:h-11 w-auto object-contain flex-shrink-0"
+            whileHover={{ scale: 1.08 }}
+            transition={{ duration: 0.3 }}
           />
-          <span className="font-display text-2xl sm:text-3xl font-normal tracking-wide text-[#f0ede8]">
+
+          {/* Animation intro 1x au chargement puis disparait */}
+          <motion.span
+            className="font-display text-2xl sm:text-3xl font-normal tracking-wide text-[#f0ede8] whitespace-nowrap overflow-hidden pointer-events-none"
+            initial={{ opacity: 0, maxWidth: '0px' }}
+            animate={{ opacity: [0, 1, 1, 0], maxWidth: ['0px', '260px', '260px', '0px'] }}
+            transition={{ duration: 3.0, times: [0, 0.15, 0.72, 1], ease: 'easeInOut', delay: 0.6 }}
+          >
             Stepping Stones
-          </span>
+          </motion.span>
+
+          {/* Hover reveal */}
+          <AnimatePresence mode="wait">
+            {hovered && (
+              <motion.span
+                key="nav-hover-name"
+                variants={NAME_HOVER_VARIANTS}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="font-display text-2xl sm:text-3xl font-normal tracking-wide text-[#f0ede8] whitespace-nowrap overflow-hidden absolute left-[52px] sm:left-[58px]"
+              >
+                Stepping Stones
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* View Switcher Pill */}
@@ -66,17 +101,12 @@ export const Navigation = memo<NavigationProps>(({
           >
             Télécharger PDF
           </Button>
-
           <a
-            href={`https://wa.me/${BRAND.whatsappRaw}?text=${encodeURIComponent("Bonjour Mohamed Slimani, je vous contacte suite à la découverte de votre offre Stepping Stones pour agence de voyage.")}`}
+            href={`https://wa.me/${BRAND.whatsappRaw}?text=${encodeURIComponent('Bonjour Mohamed Slimani, je vous contacte suite à la découverte de votre offre Stepping Stones pour agence de voyage.')}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Button
-              variant="gold"
-              size="sm"
-              icon={<MessageSquare className="w-3.5 h-3.5" />}
-            >
+            <Button variant="gold" size="sm" icon={<MessageSquare className="w-3.5 h-3.5" />}>
               WhatsApp
             </Button>
           </a>
